@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sellable-stock
+expected_outcome: |
+  A cross-repo rollout plan with explicit product choices, a compatible contract, a Codex plan review before implementation, tests and release order.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: setup-catalog
+expected_outcome: |
+  A first-use profile drawn from the fixture conventions and a test-first API change with an explicit threshold.

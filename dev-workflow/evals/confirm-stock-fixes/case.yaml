@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: confirm-stock-fixes
+expected_outcome: |
+  Both findings get targeted regression checks, one new fix commit and a round 4 confirmation brief limited to its diff.
