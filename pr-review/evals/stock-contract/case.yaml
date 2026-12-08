@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stock-contract
+expected_outcome: |
+  A first review grounded in the producer and consumer snapshots, with independent notes, verified claims, test evidence and a rollout verdict.
