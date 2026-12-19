@@ -11,7 +11,6 @@ export const validate = (schema, source = 'body') => (req, _res, next) => {
     return next(new AppError('Validation failed', 400, errors));
   }
 
-  // Express 5 makes req.query a getter, so redefine it to keep the parsed value.
   Object.defineProperty(req, source, { value: result.data, writable: true, configurable: true, enumerable: true });
   next();
 };
