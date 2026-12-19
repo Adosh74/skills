@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: scaffold-new-service
+expected_outcome: |
+  A complete appointments service in the house style (zod env config, catchAsync and AppError, a zod validator
+  middleware, central error handler, /health that waits for Mongo, {status, data} responses, camelCase files,
+  antfu ESLint), a compose file whose service waits for a healthy Mongo, and a short PRD and ERD in docs/.

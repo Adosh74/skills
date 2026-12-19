@@ -1,0 +1,35 @@
+name: library
+
+x-node-healthcheck: &node-healthcheck
+  test: [CMD, node, -e, "fetch('http://localhost:' + process.env.PORT + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+  interval: 5s
+  timeout: 3s
+  retries: 5
+
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  library:
+    build: ./library
+    ports:
+      - '3001:3001'
+    environment:
+      PORT: 3001
+      MONGO_URI: mongodb://mongo:27017/library
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck: *node-healthcheck
+
+volumes:
+  mongo-data:

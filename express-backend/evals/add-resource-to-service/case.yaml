@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: add-resource-to-service
+expected_outcome: |
+  An authors resource in the same shape as books (model, validator middleware, controller, route, mounted in
+  indexRoute), book create and update rejecting an unknown or invalid author, existing books still updatable,
+  delete answering 204, no narrating comments, and the ERD and Postman collection updated.
+context:
+  scaffold_script: place-files.sh

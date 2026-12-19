@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: commit-split
+expected_outcome: |
+  The working tree's four concerns (book seed, compose healthchecks, Postman collection, README) committed
+  separately on main with one-line imperative messages, no attribution trailer, nothing pushed.
+context:
+  scaffold_script: place-files.sh
