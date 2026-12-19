@@ -1,0 +1,116 @@
+name: __PROJECT__
+
+x-node-healthcheck: &node-healthcheck
+  test: [CMD, node, -e, "fetch('http://localhost:' + process.env.PORT + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+  interval: 5s
+  timeout: 3s
+  retries: 5
+
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-__PROJECT__}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-__PROJECT__}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+
+  api:
+    build: ./api
+    ports:
+      - '3000:3000'
+    environment:
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret}
+      SOCKET_ACCESS_TOKEN: ${SOCKET_ACCESS_TOKEN:-dev-socket-token}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      USER_MICROSERVICE_URL: http://user:3001
+      PRODUCT_MICROSERVICE_URL: http://product:3002
+    depends_on:
+      redis:
+        condition: service_healthy
+      user:
+        condition: service_healthy
+      product:
+        condition: service_healthy
+    healthcheck: *node-healthcheck
+
+  user:
+    build: ./user
+    environment:
+      PORT: 3001
+      MONGO_URI: mongodb://mongo:27017/__PROJECT__
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret}
+      PASSWORD_PEPPER: ${PASSWORD_PEPPER:-dev-password-pepper}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck: *node-healthcheck
+
+  product:
+    build: ./product
+    environment:
+      PORT: 3002
+      MONGO_URI: mongodb://mongo:27017/__PROJECT__
+      RABBITMQ_URI: amqp://${RABBITMQ_USER:-__PROJECT__}:${RABBITMQ_PASS:-__PROJECT__}@rabbitmq:5672
+      API_MICROSERVICE_URL: http://api:3000
+      SOCKET_ACCESS_TOKEN: ${SOCKET_ACCESS_TOKEN:-dev-socket-token}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck: *node-healthcheck
+
+  worker:
+    build: ./worker
+    environment:
+      RABBITMQ_URI: amqp://${RABBITMQ_USER:-__PROJECT__}:${RABBITMQ_PASS:-__PROJECT__}@rabbitmq:5672
+      PRODUCT_MICROSERVICE_URL: http://product:3002
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      product:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  redis-data:
+  rabbitmq-data:
